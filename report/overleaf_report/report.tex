@@ -1,0 +1,295 @@
+% Compile with pdfLaTeX (Overleaf default). Figures: bus_voltage.png, line_currents.png,
+% grid_power.png, feeder_losses.png, c0-c8.png (power flow screenshots), i0-i8.png (current screenshots).
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{microtype}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\title{ETAP Load Flow Lab Report:\\Four-Bus 11 kV Solar Load-Flow Study}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+
+\begin{center}
+\begin{tabular}{>{\bfseries}p{4.2cm} p{10cm}}
+\toprule
+Assignment title & Four-Bus 11 kV Solar Load-Flow Study \\
+Student name / ID & Rowan Mohamed Mokhtar / 22010765 \\
+Class / group & [fill in] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Model notes}
+The feeder was solved in ETAP 19 as a balanced, 50 Hz, three-phase Newton-Raphson load flow. The three sections are impedance branches with the assignment values ($1.40+j1.10$, $1.45+j1.30$ and $1.10+j0.90\ \Omega$), the loads are constant-kVA lumped loads, and the utility at Bus 1 is the swing source at 1.00 pu. The solar plant is a PV array element (PVA1) rated 2.00 MW and 2.20 MVA, set to hold 1.00 pu at its bus with reactive limits of $\pm 0.90$ Mvar.
+
+In the ETAP diagram the buses are named Bus1, Bus3, Bus4 and Bus5. They correspond to Bus 1 to Bus 4 of the assignment, and this report uses the assignment numbering. Branch powers are positive when active power flows from Bus 1 toward Bus 4. Each branch value was read from the label on the ETAP one-line diagram. The two ends of a branch differ only by the branch loss, which is at most 0.034 MW (L34 in C8). Total loss is the utility power plus the solar power minus the 1.50 MW load.
+
+\section{Results}
+
+\subsection{Bus voltages and PV reactive-power behaviour}
+\begin{table}[H]
+\centering
+\caption{Bus voltages and PV reactive power}
+\label{tab:voltages}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{c c c c c c c l}
+\toprule
+Case & $P_{PV}$ (MW) & $V_2$ (\%) & $V_3$ (\%) & $V_4$ (\%) & $Q_{PV}$ (Mvar) & $S_{PV}$ (MVA) & Bus 4 mode \\
+\midrule
+C0 & 0.00 & 97.66 & 96.22 & 95.85 & 0.000 & 0.000 & OFF; $V_4$ below 96 \% \\
+C1 & 0.25 & 98.78 & 98.65 & 99.18 & 0.900 & 0.934 & Q-limited; $V_4$ below setpoint \\
+C2 & 0.50 & 99.08 & 99.24 & 100.00 & 0.895 & 1.025 & PV regulated \\
+C3 & 0.75 & 99.11 & 99.24 & 100.00 & 0.585 & 0.951 & PV regulated \\
+C4 & 1.00 & 99.13 & 99.24 & 100.00 & 0.286 & 1.040 & PV regulated \\
+C5 & 1.25 & 99.14 & 99.24 & 100.00 & 0.000 & 1.250 & PV regulated \\
+C6 & 1.50 & 99.15 & 99.22 & 100.00 & $-0.283$ & 1.526 & PV regulated \\
+C7 & 1.75 & 99.15 & 99.20 & 100.00 & $-0.554$ & 1.836 & PV regulated \\
+C8 & 2.00 & 99.14 & 99.17 & 100.00 & $-0.816$ & 2.160 & PV regulated \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+In C1 the plant is at its $+0.90$ Mvar limit and $V_4$ is 99.18 \% instead of the 100 \% setpoint. In C2 the plant needs 0.895 Mvar, just under the limit, and regulation holds. $S_{PV}$ stays below 2.20 MVA in every case; the highest value is 2.160 MVA in C8.
+
+\subsection{Branch active power}
+\begin{table}[H]
+\centering
+\caption{Branch active power (positive toward Bus 4)}
+\label{tab:powerflow}
+\begin{tabular}{c c r r r c}
+\toprule
+Case & $P_{PV}$ (MW) & $P_{12}$ (MW) & $P_{23}$ (MW) & $P_{34}$ (MW) & First reversed line \\
+\midrule
+C0 & 0.00 & 1.539 & 0.857 & 0.296 & none \\
+C1 & 0.25 & 1.283 & 0.614 & 0.055 & none \\
+C2 & 0.50 & 1.024 & 0.361 & $-0.200$ & L34 \\
+C3 & 0.75 & 0.761 & 0.105 & $-0.450$ & L34 \\
+C4 & 1.00 & 0.509 & $-0.145$ & $-0.700$ & L34 \\
+C5 & 1.25 & 0.267 & $-0.392$ & $-0.950$ & L34 \\
+C6 & 1.50 & 0.034 & $-0.635$ & $-1.200$ & L34 \\
+C7 & 1.75 & $-0.190$ & $-0.877$ & $-1.450$ & L34 \\
+C8 & 2.00 & $-0.406$ & $-1.116$ & $-1.700$ & L34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L34 is the first line to reverse (C2). L23 is also reversed from C4 and L12 from C7.
+
+\subsection{Line currents and limit checks}
+% Currents are read from the ETAP one-line screenshots (i0-i8). Replace with the ETAP branch report if more decimals are needed.
+\begin{table}[H]
+\centering
+\caption{Line currents and loading (limits 110 A, 100 A and 72 A)}
+\label{tab:currents}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{c c c c c c l}
+\toprule
+Case & $I_{12}$ (A) & $I_{23}$ (A) & $I_{34}$ (A) & Loading (\%) & Branch & Pass / fail \\
+\midrule
+C0 & 87.1 & 49.7 & 17.3 & 79.2 & L12 & Fail ($V_4 = 95.85$ \%) \\
+C1 & 69.0 & 43.7 & 41.4 & 62.7 & L12 & Pass \\
+C2 & 55.8 & 34.7 & 42.0 & 58.3 & L34 & Pass \\
+C3 & 40.0 & 13.9 & 34.0 & 47.2 & L34 & Pass \\
+C4 & 31.3 & 8.3 & 37.8 & 52.5 & L34 & Pass \\
+C5 & 34.6 & 27.7 & 50.3 & 69.9 & L34 & Pass \\
+C6 & 47.3 & 47.5 & 66.4 & 92.2 & L34 & Pass \\
+C7 & 63.4 & 67.0 & 83.9 & 116.5 & L34 & Fail ($I_{34} > 72$ A; export) \\
+C8 & 80.8 & 86.1 & 101.9 & 141.5 & L34 & Fail ($I_{34} > 72$ A; export) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Utility interchange and losses}
+% Loss = Pgrid + P_PV - 1.50. If the ETAP Summary report shows a different total demand in C0/C1, use its Total Loss value instead.
+\begin{table}[H]
+\centering
+\caption{Power at the slack bus, reverse export and total loss}
+\label{tab:losses}
+\begin{tabular}{c c r r c c c}
+\toprule
+Case & $P_{PV}$ (MW) & $P_{grid}$ (MW) & $Q_{grid}$ (Mvar) & Utility & Export (MW) & Total loss (MW) \\
+\midrule
+C0 & 0.00 & 1.539 & 0.624 & imports & 0.000 & 0.0390 \\
+C1 & 0.25 & 1.283 & $-0.283$ & imports & 0.000 & 0.0330 \\
+C2 & 0.50 & 1.024 & $-0.285$ & imports & 0.000 & 0.0240 \\
+C3 & 0.75 & 0.761 & 0.014 & imports & 0.000 & 0.0114 \\
+C4 & 1.00 & 0.509 & 0.311 & imports & 0.000 & 0.0091 \\
+C5 & 1.25 & 0.267 & 0.604 & imports & 0.000 & 0.0167 \\
+C6 & 1.50 & 0.034 & 0.901 & imports & 0.000 & 0.0338 \\
+C7 & 1.75 & $-0.190$ & 1.193 & exports & 0.190 & 0.0596 \\
+C8 & 2.00 & $-0.406$ & 1.484 & exports & 0.406 & 0.0939 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Graphs}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{bus_voltage.png}
+\caption{Bus voltage against solar output.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{line_currents.png}
+\caption{Line currents against solar output, with the three current limits.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{grid_power.png}
+\caption{Utility active power and reverse export against solar output.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{feeder_losses.png}
+\caption{Total feeder loss against solar output.}
+\end{figure}
+
+\section{What changed as solar output increased}
+From C0 to C6 the solar plant supplies more and more of the local load. With the plant off, the utility supplies the full load and the voltage drops to 95.85 \% at Bus 4. As the output rises, the utility power falls from 1.539 MW to 0.034 MW. The line currents fall and the plant supplies reactive power (0.90 Mvar at the limit in C1), so $V_4$ rises to 99.18 \% in C1 and is held at 100 \% from C2 onward. $V_2$ and $V_3$ rise to about 99.1 to 99.2 \%. Total loss falls from 0.039 MW to a minimum of 0.0091 MW at 1.00 MW. L34 reverses in C2 and L23 in C4. In C4 the plant supplies the loads at Buses 3 and 4 and about 0.145 MW of the Bus 2 load.
+
+From C7 the feeder sends power back to Bus 1. Once the solar output exceeds the 1.50 MW load plus the losses (about 1.54 MW), $P_{12}$ reverses and the feeder exports 0.190 MW in C7 and 0.406 MW in C8. Bus 4 is held at 1.00 pu, the same as the utility voltage, so the plant absorbs reactive power (0.554 Mvar in C7 and 0.816 Mvar in C8) while sending active power back through the line impedance. The intermediate buses stay near 99.2 \%. L34 carries the whole surplus: $I_{34}$ is 83.9 A (116.5 \%) in C7 and 101.9 A (141.5 \%) in C8, above its 72 A limit. Total loss rises to 0.0596 MW and 0.0939 MW.
+
+\section{Answers to the assignment questions}
+
+\subsection*{1. Where does reversal happen first?}
+Reversal happens first on L34, in C2 (0.50 MW). $P_{34}$ is $+0.055$ MW in C1 and $-0.200$ MW in C2. The branches do not reverse together because each one carries the load beyond it minus the solar output. L34 serves only the Bus 4 load (0.30 MW), so it reverses once the solar output exceeds 0.30 MW plus a small loss. L23 serves the Bus 3 and Bus 4 loads (0.85 MW) and reverses between C3 and C4. L12 serves the whole 1.50 MW load and reverses only when the solar output exceeds the load plus the feeder losses, between C6 ($P_{12} = +0.034$ MW) and C7 ($P_{12} = -0.190$ MW).
+
+\subsection*{2. Import or reverse power at the swing bus}
+In C0 to C6 the swing bus imports power: $P_{grid}$ falls from 1.539 MW to 0.034 MW and the export is 0.000 MW. In C7 and C8 the swing bus receives reverse power of 0.190 MW and 0.406 MW. Table~\ref{tab:losses} gives the direction for each case.
+
+\subsection*{3. Voltage extremes, loaded branch and limit checks}
+\begin{table}[H]
+\centering
+\caption{Voltage extremes, most loaded branch and limit result}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{c l l l l}
+\toprule
+Case & Lowest voltage & Highest voltage & Most loaded branch & Result \\
+\midrule
+C0 & 95.85 \% (Bus 4) & 100.00 \% (Bus 1) & L12, 79.2 \% & Fail: $V_4 < 96$ \% \\
+C1 & 98.65 \% (Bus 3) & 100.00 \% (Bus 1) & L12, 62.7 \% & Pass \\
+C2 & 99.08 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 58.3 \% & Pass \\
+C3 & 99.11 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 47.2 \% & Pass \\
+C4 & 99.13 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 52.5 \% & Pass \\
+C5 & 99.14 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 69.9 \% & Pass \\
+C6 & 99.15 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 92.2 \% & Pass \\
+C7 & 99.15 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 116.5 \% & Fail: $I_{34} > 72$ A; export \\
+C8 & 99.14 \% (Bus 2) & 100.00 \% (Buses 1, 4) & L34, 141.5 \% & Fail: $I_{34} > 72$ A; export \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+Only C0 violates a voltage limit, and only C7 and C8 violate a current limit. In C1 to C8 every bus stays between 98.65 \% and 100.00 \%. The inverter limits hold in all cases ($|Q_{PV}| \le 0.90$ Mvar and $S_{PV} \le 2.20$ MVA).
+
+\subsection*{4. Reactive-power limit at Bus 4}
+In C1 the plant would need more than 0.90 Mvar to hold Bus 4 at 1.00 pu. Its output stays at $+0.90$ Mvar, so it stops regulating and Bus 4 behaves as a PQ bus with $P = 0.25$ MW and $Q = 0.90$ Mvar. The Bus 4 voltage is no longer controlled. It settles at 99.18 \%, which is inside the limits. In C2 the required reactive power (0.895 Mvar) is just under the limit and regulation still holds.
+
+\subsection*{5. Losses}
+Total loss falls from 0.0390 MW in C0 to 0.0091 MW in C4 and then rises to 0.0939 MW in C8. C4 (1.00 MW) has the lowest loss of the nine cases. At that output the plant covers most of the load at the far end of the feeder, and $I_{12}$ is at its smallest value (31.3 A). Above that output the surplus flows back through all three lines, the currents rise, and the loss rises with them. The lowest-loss output is not the largest acceptable output. C6 (1.50 MW) is the largest simulated case that passes every check, and the Policy A limit is about 1.54 MW.
+
+\subsection*{6. Maximum output under Policy A and Policy B}
+Policy A requires $P_{grid} \ge 0$. C6 is the largest simulated case that meets it ($P_{grid} = +0.034$ MW, $I_{34} = 66.4$ A). Linear interpolation between C6 and C7 gives $P_{grid} = 0$ at about 1.54 MW, where $I_{34}$ is about 69 A. The maximum output under Policy A is therefore about 1.54 MW.
+
+Under Policy B export is allowed. The $I_{34}$ limit of 72 A is reached at about 1.58 MW, again by interpolation between C6 and C7. Voltage and inverter limits do not become active before that. The maximum output under Policy B is about 1.58 MW.
+
+The zero-export requirement becomes active first (1.54 MW), followed by the L34 current limit (1.58 MW). Both limits come from interpolation and were not run as separate ETAP cases.
+
+\subsection*{7. Recommended setpoint for Policy A}
+% TODO: run 1.35 MW in ETAP (67.5 % of 2.00 MW) and replace the interpolated values below with the ETAP results.
+The recommended setpoint is 1.35 MW. Interpolating between C5 and C6, $P_{grid}$ at this output is about 0.17 MW, so the local load could fall by about 0.17 MW before the feeder starts to export. The output is 0.19 MW (12 \%) below the 1.54 MW export limit. $I_{34}$ is about 57 A, which is 15 A (21 \%) below the 72 A limit, and the bus voltages stay between 99.2 \% and 100 \%.
+
+\subsection*{8. Why a converged load flow does not prove stability}
+A converged load flow only shows that the steady-state power-balance equations have a solution at 50 Hz. It uses fixed power and voltage setpoints. It does not include the inverter control loops and phase-locked loop, the response of the network after a fault or a switching operation, or the operation of protection. Transient stability concerns whether the plant stays connected and returns to a steady state after such a disturbance, and small-signal stability concerns whether small perturbations die out. Neither can be read from a load-flow result. Before connecting a real plant the following studies are needed:
+\begin{enumerate}
+\item A short-circuit study, for equipment ratings and the inverter fault current.
+\item A protection coordination study that includes reverse power flow and anti-islanding protection.
+\item A transient study with fault ride-through, and a small-signal study of the inverter control, including the short-circuit ratio at the connection point.
+\item A harmonic and flicker study against the utility limits.
+\end{enumerate}
+
+\clearpage
+\appendix
+\section{ETAP screenshots}
+Each figure shows the ETAP one-line diagram for one case: MW, Mvar and bus voltages (top) and branch currents in amperes (bottom).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c0.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i0.png}
+\caption{ETAP results for case C0 ($P_{PV} = 0.00$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c1.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i1.png}
+\caption{ETAP results for case C1 ($P_{PV} = 0.25$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c2.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i2.png}
+\caption{ETAP results for case C2 ($P_{PV} = 0.50$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c3.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i3.png}
+\caption{ETAP results for case C3 ($P_{PV} = 0.75$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c4.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i4.png}
+\caption{ETAP results for case C4 ($P_{PV} = 1.00$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c5.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i5.png}
+\caption{ETAP results for case C5 ($P_{PV} = 1.25$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c6.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i6.png}
+\caption{ETAP results for case C6 ($P_{PV} = 1.50$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c7.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i7.png}
+\caption{ETAP results for case C7 ($P_{PV} = 1.75$ MW).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{c8.png}\\[4pt]
+\includegraphics[width=0.85\textwidth]{i8.png}
+\caption{ETAP results for case C8 ($P_{PV} = 2.00$ MW).}
+\end{figure}
+
+\end{document}
